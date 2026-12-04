@@ -15,23 +15,29 @@ npm install
 
 ## Run it against basic-host
 
-[basic-host](https://github.com/modelcontextprotocol/ext-apps/tree/main/examples/basic-host) is the reference MCP Apps host from the ext-apps repository. It's handy for testing without Claude.
+[basic-host](https://github.com/modelcontextprotocol/ext-apps/tree/main/examples/basic-host) is the reference MCP Apps host from the ext-apps repository. It plays the role Claude plays, in your browser, which makes it handy for testing without restarting Claude. The ext-apps repository is included as a git submodule in `ext-apps/`, pinned to the SDK version this project uses.
 
-1. Start the server and the view in watch mode. The MCP server listens on `http://localhost:3001/mcp`:
+1. Once, after cloning: fetch the submodule, install its dependencies and build basic-host. This takes a few minutes the first time:
+
+   ```bash
+   npm run host:setup
+   ```
+
+   (Cloning with `git clone --recurse-submodules` fetches the submodule up front; `host:setup` does it either way.)
+
+2. Start the server and the view in watch mode. The MCP server listens on `http://localhost:3001/mcp`. It only speaks MCP, so there's nothing to see at that address in a browser:
 
    ```bash
    npm start
    ```
 
-2. In a separate checkout of [ext-apps](https://github.com/modelcontextprotocol/ext-apps), start basic-host. It connects to `localhost:3001` by default, and its server runs on [Bun](https://bun.sh):
+3. In a second terminal, start basic-host. It serves its page on port 8080 and connects to `localhost:3001`:
 
    ```bash
-   cd examples/basic-host
-   npm install
-   npm run start
+   npm run host
    ```
 
-3. Open http://localhost:8080, pick the **Climbing Log** server and the `get-sends` tool, and click **Call Tool**.
+4. Open http://localhost:8080, pick the **Climbing Log** server and the `get-sends` tool, and click **Call Tool**. Or open http://localhost:8080/?server=Climbing+Log&tool=get-sends&call=true to call it right away.
 
 ## Connect it to Claude Desktop
 

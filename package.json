@@ -5,7 +5,9 @@
   "scripts": {
     "test": "tsx --test src/**/*.test.ts",
     "build": "tsc --noEmit && tsc -p tsconfig.server.json && cross-env INPUT=mcp-app.html vite build",
-    "start": "concurrently --raw \"cross-env NODE_ENV=development INPUT=mcp-app.html vite build --watch\" \"tsx watch main.ts\""
+    "start": "concurrently --raw \"cross-env NODE_ENV=development INPUT=mcp-app.html vite build --watch\" \"tsx watch main.ts\"",
+    "host": "tsx ext-apps/examples/basic-host/serve.ts",
+    "host:setup": "git submodule update --init ext-apps && npm --prefix ext-apps install && npm --prefix ext-apps/examples/basic-host run build"
   },
   "keywords": [],
   "author": "",

@@ -1,0 +1,3 @@
+[submodule "ext-apps"]
+	path = ext-apps
+	url = https://github.com/modelcontextprotocol/ext-apps.git
