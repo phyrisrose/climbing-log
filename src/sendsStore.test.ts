@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 import type { Send } from "./grades.ts";
 import { addSend, DuplicateSendError, formatSends, readSends } from "./sendsStore.ts";
 
-// The real log, used only as read-only sample data. Tests write to a copy.
-const REAL_SENDS = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "sends.json");
+// A fixed sample log, used only as read-only data. Tests write to a temporary copy.
+const SAMPLE_SENDS = path.join(path.dirname(fileURLToPath(import.meta.url)), "fixtures", "sends.json");
 
 const send = (name: string, date = "2026-11-20"): Send => ({
   date,
@@ -24,7 +24,7 @@ let original: string;
 beforeEach(async () => {
   dir = await fs.mkdtemp(path.join(os.tmpdir(), "climbing-log-"));
   file = path.join(dir, "sends.json");
-  original = await fs.readFile(REAL_SENDS, "utf-8");
+  original = await fs.readFile(SAMPLE_SENDS, "utf-8");
   await fs.writeFile(file, original);
 });
 
@@ -33,7 +33,7 @@ afterEach(async () => {
 });
 
 describe("formatSends", () => {
-  test("reproduces sends.json byte for byte", async () => {
+  test("reproduces the sample log byte for byte", async () => {
     assert.equal(formatSends(await readSends(file)), original);
   });
 

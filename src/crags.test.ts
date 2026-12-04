@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import sends from "../sends.json" with { type: "json" };
+// A fixed sample log, so logging real climbs in sends.json never breaks these tests.
+import sends from "./fixtures/sends.json" with { type: "json" };
 import { summarizeCrags } from "./crags.ts";
 import type { Send } from "./grades.ts";
 
@@ -12,7 +13,7 @@ const send = (grade: string, location: string): Send => ({
 });
 
 describe("summarizeCrags", () => {
-  test("sends.json: one entry per crag, most sends first", () => {
+  test("sample log: one entry per crag, most sends first", () => {
     const crags = summarizeCrags(sends);
     assert.equal(crags.length, 8);
     assert.deepEqual(crags[0], {

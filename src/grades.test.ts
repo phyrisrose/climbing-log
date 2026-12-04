@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "node:test";
-import sends from "../sends.json" with { type: "json" };
+// A fixed sample log, so logging real climbs in sends.json never breaks these tests.
+import sends from "./fixtures/sends.json" with { type: "json" };
 import {
   buildLedgerRows,
   getDiscipline,
@@ -74,7 +75,7 @@ describe("gradeRank", () => {
 });
 
 describe("buildLedgerRows", () => {
-  test("routes from sends.json: hardest first, each row oldest first", () => {
+  test("routes from the sample log: hardest first, each row oldest first", () => {
     assert.deepEqual(summarize(buildLedgerRows(sends, "route")), [
       "5.11c: 05-17",
       "5.11a: 07-26",
@@ -86,7 +87,7 @@ describe("buildLedgerRows", () => {
     ]);
   });
 
-  test("boulders from sends.json", () => {
+  test("boulders from the sample log", () => {
     assert.deepEqual(summarize(buildLedgerRows(sends, "boulder")), [
       "V6: 06-28",
       "V5: 04-19, 10-04",
