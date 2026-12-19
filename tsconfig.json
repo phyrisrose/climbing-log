@@ -17,5 +17,5 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "server.ts", "main.ts"]
+  "include": ["src", "evals", "server.ts", "main.ts"]
 }

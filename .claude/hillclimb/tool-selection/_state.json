@@ -1,0 +1,8 @@
+{
+  "flow": "tool-selection",
+  "metrics": [
+    { "id": "correct", "label": "Correct", "kind": "binary" },
+    { "id": "false_write", "label": "False write", "kind": "binary", "direction": "lower" }
+  ],
+  "perf_fields": ["latency_s", "tool_calls"]
+}
