@@ -29,3 +29,6 @@ jobs:
       - run: npm test
       # Type-checks first (tsc --noEmit), then builds the server and the View.
       - run: npm run build
+      # Smoke test for the eval harness: loads the server's tools and the cases.
+      # No API calls, so it needs no key and costs nothing.
+      - run: npm run eval:tools -- --dry-run
