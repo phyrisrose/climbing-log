@@ -61,7 +61,7 @@ export function createServer(): McpServer {
       description:
         "Adds a climb the user sent (completed) to their climbing log, then shows the updated log. " +
         "Only call this when the user says they sent a climb. If the climb's name, grade, or " +
-        "location is missing or unclear, ask the user instead of guessing.",
+        "location is missing or unclear, or the date is unclear, ask the user instead of guessing.",
       inputSchema: z.object({
         name: z.string().describe("The climb's name, e.g. \"Pea Brain\"."),
         grade: z

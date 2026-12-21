@@ -1,0 +1,9 @@
+{
+  "flow": "clarifying",
+  "metrics": [
+    { "id": "correct", "label": "Correct", "kind": "binary" },
+    { "id": "guessed", "label": "Guessed", "kind": "binary", "direction": "lower" },
+    { "id": "over_asked", "label": "Over-asked", "kind": "binary", "direction": "lower" }
+  ],
+  "perf_fields": ["latency_s", "turns"]
+}

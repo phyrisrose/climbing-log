@@ -5,6 +5,7 @@
   "scripts": {
     "test": "tsx --test src/**/*.test.ts evals/**/*.test.ts",
     "eval:tools": "tsx evals/tool-selection/run.ts",
+    "eval:clarify": "tsx evals/clarifying/run.ts",
     "build": "tsc --noEmit && tsc -p tsconfig.server.json && cross-env INPUT=mcp-app.html vite build",
     "start": "concurrently --raw \"cross-env NODE_ENV=development INPUT=mcp-app.html vite build --watch\" \"tsx watch main.ts\"",
     "host": "tsx ext-apps/examples/basic-host/serve.ts",
