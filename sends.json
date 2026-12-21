@@ -16,5 +16,6 @@
   { "date": "2026-10-04", "name": "Dark Horse", "grade": "V5", "location": "Joe's Valley, UT" },
   { "date": "2026-11-26", "name": "Hero Roof", "grade": "V0", "location": "The Druid Stones, Bishop, CA" },
   { "date": "2026-12-01", "name": "Freaks of the Industry", "grade": "V6", "location": "Rocky Mountain National Park, CO" },
-  { "date": "2026-12-02", "name": "The Angler", "grade": "V2", "location": "Joe's Valley, UT" }
+  { "date": "2026-12-02", "name": "The Angler", "grade": "V2", "location": "Joe's Valley, UT" },
+  { "date": "2026-11-20", "name": "The Fang", "grade": "V4", "location": "Bishop, CA" }
 ]

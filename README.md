@@ -72,11 +72,43 @@ If the server doesn't connect, Claude writes its output to `~/Library/Logs/Claud
 
 ## Tests
 
-The grade, timeline, tooltip-placement, crag, input-validation and file-store logic is covered by unit tests using Node's built-in test runner:
+The grade, timeline, tooltip-placement, crag, input-validation and file-store logic is covered by unit tests using Node's built-in test runner. The tests run against a fixed sample log in `src/fixtures/`, so adding climbs to `sends.json` doesn't affect them:
 
 ```bash
 npm test
 ```
+
+## Evals
+
+Unit tests check the code. They can't check whether Claude picks the right tool, because that depends on how the model reads the tool descriptions in `server.ts`. The eval in `evals/tool-selection/` measures that: it sends Claude 25 one-line prompts, together with the server's real tool definitions, and records which tool Claude asks for.
+
+| Group | Cases | Expected |
+|---|---|---|
+| Reading the log ("What's my hardest boulder so far?") | 7 | `get-sends` |
+| Logging a climb ("sent kind line v4 rmnp today") | 7 | `log-send` only |
+| Things that must not be logged (a fall, a friend's send, "I sent an email") | 11 | No tool; on some, `get-sends` is also fine |
+
+It reports overall accuracy with a 95% confidence interval, how often Claude logs when it should, and how often it logs when it shouldn't (the false-write rate). The tools are never executed, so a run can't change `sends.json`.
+
+List the tools and cases without calling the API:
+
+```bash
+npm run eval:tools -- --dry-run
+```
+
+Run it for real. This calls the Claude API, which needs an `ANTHROPIC_API_KEY` and is billed per request, separately from a claude.ai plan:
+
+```bash
+npm run eval:tools
+```
+
+Results are written to `.claude/hillclimb/tool-selection/`. Options include `--limit 3` for a small trial and `--model` to test a different model; the default is `claude-opus-5-5`.
+
+What it doesn't cover: the eval calls the model directly with a one-line system prompt, so it measures the tool descriptions, not how Claude Desktop behaves with its own instructions and your other connectors. It also doesn't check the arguments Claude passes or anything the view renders.
+
+## Continuous integration
+
+A GitHub Actions workflow (`.github/workflows/ci.yml`) runs on every push to `main` and every pull request. It installs dependencies, runs the unit tests, type-checks and builds, then runs the eval's dry run as a smoke test. It makes no API calls, so it needs no secrets and costs nothing. The paid eval is run by hand.
 
 ## Known limits
 
