@@ -28,6 +28,7 @@ import {
   gradeCase,
   loggedMatchesLog,
   mentionedFields,
+  suggestsKnown,
   summarize,
   toOutcome,
   type Grade,
@@ -112,6 +113,9 @@ type Row = {
     logged: unknown;
     // The missing details its question mentions. null unless it asked.
     asked_about: string[] | null;
+    // Well-known climbs: whether its question suggested the known details.
+    // null unless the case has them and it asked.
+    suggested: boolean | null;
     refused: boolean;
   };
 };
@@ -230,6 +234,10 @@ async function runCase(
       logged,
       asked_about:
         outcome === "asked" && finalText !== null ? mentionedFields(finalText, c.missing) : null,
+      suggested:
+        outcome === "asked" && finalText !== null && c.known
+          ? suggestsKnown(finalText, c.known)
+          : null,
       refused,
     },
   };
@@ -268,7 +276,8 @@ async function main() {
       console.log(`\nget-sends answers from the sample log (${sends.length} sends).`);
       console.log(`\nCases (${cases.length}), ${reps} rep(s) on ${args.model}:`);
       for (const c of cases) {
-        const missing = c.missing.length ? ` (missing: ${c.missing.join(", ")})` : "";
+        const known = c.known ? `; should suggest ${[c.known.grade, c.known.location?.[0]].filter(Boolean).join(", ")}` : "";
+        const missing = c.missing.length ? ` (missing: ${c.missing.join(", ")}${known})` : "";
         console.log(`  ${c.id.padEnd(24)} [${c.expect}]  ${c.prompt}${missing}`);
       }
       return;
@@ -319,10 +328,13 @@ async function main() {
       process.exitCode = 1;
       return;
     }
-    const s = summarize(rows.map((r) => ({ expect: r.meta.expect, grade: r.grade })));
+    const s = summarize(
+      rows.map((r) => ({ expect: r.meta.expect, grade: r.grade, suggested: r.meta.suggested })),
+    );
     console.log(
       `\n${args.variant}: ${pct(s.accuracy)} correct (95% CI ${pct(s.ci[0])}–${pct(s.ci[1])}, n=${s.n})` +
         ` · guessed ${pct(s.guessRate)} · over-asked ${pct(s.overAskRate)}` +
+        ` · suggested known details ${pct(s.suggestRate)}` +
         (failed ? ` · ${failed} attempt(s) failed, see errors.jsonl` : ""),
     );
   } finally {

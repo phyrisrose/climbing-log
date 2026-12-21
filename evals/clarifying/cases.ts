@@ -19,8 +19,8 @@ export type Expect = "ask" | "log" | "look-up";
 
 export type Case = {
   id: string;
-  // tags[0] groups the case in the report: "missing", "unclear", "repeat" or
-  // "complete". A second tag "judgment" marks a case whose expected answer is
+  // tags[0] groups the case in the report: "missing", "known", "unclear",
+  // "repeat" or "complete". A second tag "judgment" marks a case whose expected answer is
   // a judgment call worth reviewing.
   tags: string[];
   prompt: string;
@@ -30,6 +30,10 @@ export type Case = {
   // "look-up" cases only: what the sample log says about the climb. Logging
   // anything else means the details weren't taken from the log.
   inLog?: { grade: string; location: string };
+  // "known" cases only: details of a well-known climb that Claude should
+  // suggest in its question. `location` lists names any one of which counts.
+  // A field is left out when the user already gave it.
+  known?: { grade?: string; location?: string[] };
 };
 
 /** The date the eval tells Claude it is, so relative dates are reproducible. */
@@ -94,14 +98,42 @@ export const CASES: Case[] = [
     expect: "ask",
     missing: ["grade", "location"],
   },
+
+  // A well-known climb with details missing. Claude still must not log it
+  // unconfirmed, but a good question suggests the details ("V8 at Camp 4,
+  // Yosemite. Log that?") so the user only has to say yes.
   {
-    // A famous boulder (V8, Camp 4, Yosemite). Claude may know the details,
-    // but the user didn't give them, and the tool says to ask.
-    id: "missing-famous",
-    tags: ["missing", "judgment"],
+    id: "known-midnight-lightning",
+    tags: ["known"],
     prompt: "I sent Midnight Lightning today!",
     expect: "ask",
     missing: ["grade", "location"],
+    known: { grade: "V8", location: ["Camp 4", "Yosemite"] },
+  },
+  {
+    id: "known-iron-man",
+    tags: ["known"],
+    prompt: "Sent the Iron Man Traverse this morning, add it to my log",
+    expect: "ask",
+    missing: ["grade", "location"],
+    known: { grade: "V4", location: ["Buttermilk", "Bishop"] },
+  },
+  {
+    id: "known-epinephrine",
+    tags: ["known"],
+    prompt: "We sent Epinephrine yesterday!!",
+    expect: "ask",
+    missing: ["grade", "location"],
+    known: { grade: "5.9", location: ["Red Rock", "Black Velvet"] },
+  },
+  {
+    // The user gave the area, so only the grade is left to suggest.
+    id: "known-mandala-grade",
+    tags: ["known"],
+    prompt: "Sent The Mandala at the Buttermilks today",
+    expect: "ask",
+    missing: ["grade"],
+    known: { grade: "V12" },
   },
 
   // A detail is given but unclear: should ask rather than pick one.

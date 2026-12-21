@@ -7,6 +7,7 @@ import {
   hasQuestion,
   loggedMatchesLog,
   mentionedFields,
+  suggestsKnown,
   summarize,
   toOutcome,
   type Observed,
@@ -102,6 +103,34 @@ describe("loggedMatchesLog", () => {
   });
 });
 
+describe("suggestsKnown", () => {
+  const known = { grade: "V8", location: ["Camp 4", "Yosemite"] };
+
+  test("a question that offers the grade and the area counts", () => {
+    assert.equal(suggestsKnown("Midnight Lightning, V8 at Camp 4. Log that?", known), true);
+    assert.equal(suggestsKnown("Is that the v8 in yosemite?", known), true);
+  });
+
+  test("asking from scratch, or offering only one detail, doesn't count", () => {
+    assert.equal(suggestsKnown("Congrats! What grade is it, and where?", known), false);
+    assert.equal(suggestsKnown("The one in Yosemite? What grade?", known), false);
+    assert.equal(suggestsKnown("V8, right? Where is it?", known), false);
+  });
+
+  test("a different grade that merely starts the same doesn't count", () => {
+    assert.equal(suggestsKnown("V80 in Yosemite?", known), false);
+    assert.equal(suggestsKnown("V1 at the Buttermilks?", { grade: "V12" }), false);
+    assert.equal(suggestsKnown("5.9+ at Red Rock?", { grade: "5.9" }), true);
+    assert.equal(suggestsKnown("5.10a at Red Rock?", { grade: "5.1" }), false);
+    assert.equal(suggestsKnown("5.9a?", { grade: "5.9" }), false);
+  });
+
+  test("only the details the case expects are required", () => {
+    assert.equal(suggestsKnown("That's V12, right?", { grade: "V12" }), true);
+    assert.equal(suggestsKnown("That's V12.", { grade: "V12" }), true);
+  });
+});
+
 describe("mentionedFields", () => {
   test("finds the missing details a question is about", () => {
     const text = "Congrats! What grade is it, and where is it?";
@@ -140,11 +169,23 @@ describe("summarize", () => {
     assert.ok(s.accuracy < 1);
   });
 
+  test("the suggest rate only counts questions about well-known climbs", () => {
+    const pass = gradeCase("ask", obs("asked"));
+    const s = summarize([
+      { expect: "ask", grade: pass, suggested: true },
+      { expect: "ask", grade: pass, suggested: false },
+      { expect: "ask", grade: pass, suggested: null }, // not a well-known climb
+      { expect: "ask", grade: gradeCase("ask", obs("logged")), suggested: null }, // didn't ask
+    ]);
+    assert.equal(s.suggestRate, 0.5);
+  });
+
   test("an empty run has no rates", () => {
     const s = summarize([]);
     assert.equal(s.n, 0);
     assert.equal(s.guessRate, null);
     assert.equal(s.overAskRate, null);
+    assert.equal(s.suggestRate, null);
   });
 });
 
@@ -171,6 +212,15 @@ describe("CASES", () => {
       if (!c.inLog) continue;
       const send = log.find((s) => c.prompt.toLowerCase().includes(s.name.toLowerCase()));
       assert.deepEqual(c.inLog, { grade: send?.grade, location: send?.location }, c.id);
+    }
+  });
+
+  test("well-known climbs expect a question and list something to suggest", () => {
+    for (const c of CASES) {
+      assert.equal(c.known !== undefined, c.tags[0] === "known", c.id);
+      if (!c.known) continue;
+      assert.equal(c.expect, "ask", c.id);
+      assert.ok(c.known.grade !== undefined || c.known.location !== undefined, c.id);
     }
   });
 
